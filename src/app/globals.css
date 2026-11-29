@@ -174,3 +174,11 @@ body {
 .sbtn { display: inline-block; padding: 10px 18px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 999px; font-size: 14px; cursor: pointer; }
 .sbtn:hover { background: rgba(255, 255, 255, 0.08); }
 .cpanel .go:disabled { cursor: not-allowed; }
+
+/* create page: question preview + confirm */
+.qprev { margin-top: 26px; padding: 18px 20px; border-radius: 16px; background: #fff; border: 1px solid rgba(17, 21, 19, 0.12); }
+.qprev-label { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); }
+.qprev-q { margin-top: 8px; font-size: 22px; line-height: 1.25; letter-spacing: -0.02em; font-weight: 600; overflow-wrap: anywhere; }
+.qprev-meta { margin-top: 10px; font-size: 14px; color: var(--ink-muted); }
+.check { margin-top: 18px; display: flex; gap: 12px; align-items: flex-start; font-size: 14px; line-height: 1.45; color: var(--ink); cursor: pointer; }
+.check input { margin-top: 3px; width: 18px; height: 18px; flex: 0 0 auto; accent-color: #111513; }
