@@ -64,7 +64,7 @@ export default function VaultsPage() {
                 <span>
                   {money(v.total)} of {money(v.target)}
                 </span>
-                <span>{v.count} committers</span>
+                <span>{v.count} commits</span>
               </div>
             </Link>
           );

@@ -1,7 +1,14 @@
 import "./globals.css";
 import Providers from "@/components/Providers";
 
+const base = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : "http://localhost:3000";
+
 export const metadata = {
+  metadataBase: new URL(base),
   title: "Daiva",
   description: "Community-funded prediction markets on Solana",
 };
