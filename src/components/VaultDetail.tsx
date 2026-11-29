@@ -189,7 +189,7 @@ export default function VaultDetail() {
 
             {fundingOpen && (
               <>
-                <p className="sub">Pick the side you believe in and how much to put in. The smallest commit is $1.</p>
+                <p className="sub">Your side helps set the opening price. You become a liquidity provider, not a bettor. The smallest commit is $1.</p>
                 <div className="seg">
                   <button type="button" className={side === "yes" ? "on-yes" : ""} onClick={() => setSide("yes")}>
                     YES
@@ -234,6 +234,9 @@ export default function VaultDetail() {
                 <p className="note">
                   Commits are locked until funding ends ({timeLeft(view.commitEnd, now)}). If the target isn't met by then, a Refund
                   button appears here and your USDC comes back 1:1.
+                </p>
+                <p className="note">
+                  Liquidity providers can lose money. To bet on the outcome, trade once the market is live. Only commit what you can afford to lose.
                 </p>
               </>
             )}

@@ -13,7 +13,7 @@ const why = [
   { title: "Even risk for liquidity providers", body: "Liquidity tapers as expiry approaches, so losses to arbitrage stay steady instead of spiking at the end." },
   { title: "Prices that track probability", body: "A YES price of 0.62 means roughly 62% likely. Prices follow the event, not just inventory." },
   { title: "Always fully collateralized", body: "The vault holds enough USDC to pay every winning token, so a winner is never locked out." },
-  { title: "Creators earn from trading", body: "Whoever opens a market earns half of the 2% swap fee on every trade in it." },
+  { title: "Fees are shared", body: "Each swap carries a 2% fee. Half goes to the protocol and half to the market creator." },
 ];
 
 export default function Home() {
@@ -123,8 +123,8 @@ export default function Home() {
                 Liquidity that doesn't <span className="serif accent">bleed out</span> at expiry.
               </h2>
               <p>
-                Generic pools punish the people who fund them as a deadline approaches. The pm-AMM was designed for
-                outcome tokens, so the people backing your vault aren't left holding the bag.
+                Generic pools can punish the people who fund them as a deadline approaches. The pm-AMM was designed for
+                outcome tokens, so losses to traders stay steady over time instead of spiking at the end.
               </p>
             </div>
             <div className="why-right">
@@ -166,8 +166,8 @@ export default function Home() {
           </div>
           <p className="footer-note">
             Daiva is a hackathon prototype built on the PREDICT pm-AMM. Mainnet markets use real USDC. The underlying
-            protocol is an unaudited proof of concept with centralized resolution. Only commit what you can afford to
-            lose.
+            protocol is an unaudited proof of concept with centralized resolution. Liquidity providers can lose money.
+            Only commit what you can afford to lose.
           </p>
         </div>
       </footer>
