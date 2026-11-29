@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Logo from "@/components/Logo";
+import Nav from "@/components/Nav";
 
 const steps = [
   { n: "1", title: "Ask", body: "Write a YES/NO question, set a funding target and pick a deadline." },
@@ -20,20 +21,7 @@ export default function Home() {
     <>
       <div className="hero">
         <div className="wrap">
-          <nav className="nav">
-            <Link href="/" className="logo">
-              <Logo />
-              Daiva
-            </Link>
-            <div className="navlinks">
-              <a href="#how">How it works</a>
-              <a href="#why">Why the pm-AMM</a>
-              <Link href="/vault">Example vault</Link>
-            </div>
-            <Link href="/vault" className="btn btn-amber btn-sm">
-              Open a vault
-            </Link>
-          </nav>
+          <Nav />
 
           <div className="hero-grid">
             <div className="hero-copy">
@@ -49,7 +37,7 @@ export default function Home() {
                 launches on the pm-AMM and your funders become its liquidity providers.
               </p>
               <div className="actions">
-                <Link href="/vault" className="btn btn-amber">
+                <Link href="/create" className="btn btn-amber">
                   Open a vault
                 </Link>
                 <a href="#how" className="btn btn-ghost">
@@ -97,7 +85,7 @@ export default function Home() {
                 <span className="chip">$10</span>
                 <span className="chip">$25</span>
               </div>
-              <Link href="/vault" className="btn btn-amber btn-block" style={{ marginTop: 16 }}>
+              <Link href="/vaults" className="btn btn-amber btn-block" style={{ marginTop: 16 }}>
                 Commit USDC
               </Link>
               <p className="muted" style={{ margin: "12px 0 0", fontSize: 13 }}>
@@ -159,7 +147,7 @@ export default function Home() {
             </h2>
             <p>Turn it into a market and let them fund it.</p>
           </div>
-          <Link href="/vault" className="btn btn-dark">
+          <Link href="/create" className="btn btn-dark">
             Open your first vault
           </Link>
         </div>
