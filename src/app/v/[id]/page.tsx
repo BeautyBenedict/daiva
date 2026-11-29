@@ -21,7 +21,7 @@ export default function VaultDetail() {
   const [pos, setPos] = useState<CommitPositionAccount | null>(null);
   const [missing, setMissing] = useState(false);
   const [side, setSide] = useState<"yes" | "no">("yes");
-  const [amount, setAmount] = useState("5");
+  const [amount, setAmount] = useState("1");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<Msg>(null);
   const [url, setUrl] = useState("");
@@ -62,7 +62,11 @@ export default function VaultDetail() {
       setMsg({ kind: "ok", text: done });
       await load();
     } catch (e) {
-      setMsg({ kind: "err", text: e instanceof Error ? e.message : "Transaction failed" });
+      const raw = e instanceof Error ? e.message : "Transaction failed";
+      setMsg({
+        kind: "err",
+        text: /MIN_COMMIT|below min/i.test(raw) ? "That amount is below the smallest commit the program accepts. Try a larger amount." : raw,
+      });
     } finally {
       setBusy(false);
     }
@@ -185,7 +189,7 @@ export default function VaultDetail() {
 
             {fundingOpen && (
               <>
-                <p className="sub">Pick the side you believe in and how much to put in. Minimum 1 USDC.</p>
+                <p className="sub">Pick the side you believe in and how much to put in.</p>
                 <div className="seg">
                   <button type="button" className={side === "yes" ? "on-yes" : ""} onClick={() => setSide("yes")}>
                     YES
@@ -206,7 +210,7 @@ export default function VaultDetail() {
                   onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ""))}
                 />
                 <div className="amounts">
-                  {[5, 10, 25, 50].map((n) => (
+                  {[1, 2, 5, 10].map((n) => (
                     <button key={n} type="button" onClick={() => setAmount(String(n))}>
                       ${n}
                     </button>
@@ -216,8 +220,8 @@ export default function VaultDetail() {
                 <button
                   type="button"
                   className="go"
-                  disabled={busy || !wallet || !(amountNum >= 1)}
-                  style={{ opacity: busy || !wallet || !(amountNum >= 1) ? 0.6 : 1 }}
+                  disabled={busy || !wallet || !(amountNum >= 0.1)}
+                  style={{ opacity: busy || !wallet || !(amountNum >= 0.1) ? 0.6 : 1 }}
                   onClick={() =>
                     run(`Committed $${amountNum} to ${side.toUpperCase()}`, () =>
                       client.send.vaultCommit(client.vaultPda(Number(view.id)), side, amountNum)
