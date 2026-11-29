@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { PublicKey } from "@solana/web3.js";
 import type { CommitPositionAccount } from "@pm-amm/sdk";
 import Nav from "@/components/Nav";
+import MarketPanel from "@/components/MarketPanel";
 import { usePmAmm } from "@/lib/usePmAmm";
 import { money, short, timeLeft, toView, vaultStatus, type VaultView } from "@/lib/vault";
 
@@ -176,10 +177,7 @@ export default function VaultDetail() {
           </div>
 
           {view.launched && (
-            <div className="panel">
-              <h2>Market launched</h2>
-              <p className="muted" style={{ margin: "8px 0 0" }}>Market address: {short(view.market)}</p>
-            </div>
+            <MarketPanel marketKey={view.market} isCreator={!!wallet && wallet.publicKey.toBase58() === view.authority} />
           )}
         </div>
 

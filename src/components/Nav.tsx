@@ -41,6 +41,7 @@ export default function Nav() {
         </Link>
         <div className="navlinks">
           <Link href="/vaults">Vaults</Link>
+          <Link href="/how">How it works</Link>
           <Link href="/stats">Stats</Link>
           <Link href="/create">Open a vault</Link>
           <span className="label" style={{ alignSelf: "center" }}>

@@ -1,0 +1,220 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { PublicKey } from "@solana/web3.js";
+import { useConnection } from "@solana/wallet-adapter-react";
+import type { MarketAccount } from "@pm-amm/sdk";
+import { estimateSwapOutput, i80f48ToNumber, priceFromReserves } from "@pm-amm/sdk/math";
+import { usePmAmm } from "@/lib/usePmAmm";
+import { money } from "@/lib/vault";
+
+type Msg = { kind: "ok" | "err"; text: string } | null;
+
+// Reserves and L0 are stored as Q64.64 fixed point. Effective liquidity shrinks toward expiry.
+function snapshot(m: MarketAccount, nowSec: number) {
+  const start = Number(m.startTs.toString());
+  const end = Number(m.endTs.toString());
+  const duration = Math.max(1, end - start);
+  const remaining = Math.max(0, end - nowSec);
+  const lZero = i80f48ToNumber(m.lZero);
+  const lEff = lZero * Math.sqrt(remaining / duration);
+  const x = i80f48ToNumber(m.reserveYes);
+  const y = i80f48ToNumber(m.reserveNo);
+  const price = lEff > 0 ? priceFromReserves(x, y, lEff) : NaN;
+  return { x, y, lEff, price, end, remaining };
+}
+
+export default function MarketPanel({ marketKey, isCreator }: { marketKey: string; isCreator: boolean }) {
+  const { client, wallet } = usePmAmm();
+  const { connection } = useConnection();
+  const [market, setMarket] = useState<MarketAccount | null>(null);
+  const [side, setSide] = useState<"yes" | "no">("yes");
+  const [amount, setAmount] = useState("1");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<Msg>(null);
+  const [bal, setBal] = useState<{ yes: number; no: number } | null>(null);
+
+  const pk = useMemo(() => new PublicKey(marketKey), [marketKey]);
+
+  const load = useCallback(async () => {
+    try {
+      const m = await client.fetchMarket(pk);
+      setMarket(m);
+      if (m && wallet) {
+        const read = async (mint: PublicKey) => {
+          const r = await connection.getParsedTokenAccountsByOwner(wallet.publicKey, { mint });
+          return r.value.reduce((s: number, a) => s + (a.account.data.parsed.info.tokenAmount.uiAmount ?? 0), 0);
+        };
+        setBal({ yes: await read(m.yesMint), no: await read(m.noMint) });
+      } else {
+        setBal(null);
+      }
+    } catch {
+      /* keep last good state */
+    }
+  }, [client, connection, pk, wallet]);
+
+  useEffect(() => {
+    load();
+    const t = setInterval(load, 15000);
+    return () => clearInterval(t);
+  }, [load]);
+
+  if (!market) return <div className="panel"><p className="muted" style={{ margin: 0 }}>Loading market…</p></div>;
+
+  const now = Math.floor(Date.now() / 1000);
+  const s = snapshot(market, now);
+  const sane = Number.isFinite(s.price) && s.price > 0 && s.price < 1;
+  const yesPct = sane ? Math.round(s.price * 100) : null;
+  const ended = now >= s.end;
+  const resolved = market.resolved;
+  const winner = market.winningSide === 1 ? "YES" : market.winningSide === 2 ? "NO" : null;
+  const amt = Number(amount);
+
+  const quote = sane && amt > 0 ? estimateSwapOutput(s.x, s.y, s.lEff, amt * 1e6, side) : null;
+  const tokens = quote ? quote.output / 1e6 : 0;
+  const minOut = quote ? Math.floor(quote.output * 0.97) : 0; // 3% slippage guard
+
+  async function run(done: string, fn: () => Promise<unknown>) {
+    setBusy(true);
+    setMsg(null);
+    try {
+      await fn();
+      setMsg({ kind: "ok", text: done });
+      await load();
+    } catch (e) {
+      const raw = e instanceof Error ? e.message : "Transaction failed";
+      setMsg({ kind: "err", text: /slippage/i.test(raw) ? "The price moved. Try again." : raw });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const canTrade = !resolved && !ended;
+  const hasWinning = resolved && bal && ((winner === "YES" && bal.yes > 0) || (winner === "NO" && bal.no > 0));
+
+  return (
+    <div className="panel">
+      <h2>Market is live</h2>
+
+      {sane ? (
+        <>
+          <div className="stats" style={{ marginTop: 12 }}>
+            <div>
+              <div className="stat-label">YES price</div>
+              <div className="stat-value">{yesPct}¢</div>
+            </div>
+            <div>
+              <div className="stat-label">NO price</div>
+              <div className="stat-value">{100 - (yesPct ?? 0)}¢</div>
+            </div>
+            <div>
+              <div className="stat-label">Ends in</div>
+              <div className="stat-value">{ended ? "Ended" : `${Math.floor(s.remaining / 3600)}h`}</div>
+            </div>
+          </div>
+          <div className="split" style={{ marginTop: 16 }}>
+            <div style={{ width: `${s.price * 100}%`, background: "var(--yes)" }} />
+            <div style={{ width: `${100 - s.price * 100}%`, background: "var(--no)" }} />
+          </div>
+        </>
+      ) : (
+        <p className="muted">Price unavailable right now.</p>
+      )}
+
+      {resolved && (
+        <p className="sub" style={{ marginTop: 16 }}>
+          Resolved: <strong>{winner ?? "?"}</strong> won. Each winning token pays $1.
+        </p>
+      )}
+
+      {canTrade && (
+        <div style={{ marginTop: 20 }}>
+          <div className="seg">
+            <button type="button" className={side === "yes" ? "on-yes" : ""} onClick={() => setSide("yes")}>
+              Buy YES
+            </button>
+            <button type="button" className={side === "no" ? "on-no" : ""} onClick={() => setSide("no")}>
+              Buy NO
+            </button>
+          </div>
+          <label className="field-label" htmlFor="tamount">
+            Amount (USDC)
+          </label>
+          <input
+            id="tamount"
+            className="input"
+            inputMode="decimal"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ""))}
+          />
+          <div className="amounts">
+            {[1, 2, 5, 10].map((n) => (
+              <button key={n} type="button" onClick={() => setAmount(String(n))}>
+                ${n}
+              </button>
+            ))}
+          </div>
+          {quote && (
+            <p className="note">
+              You get about {tokens.toFixed(2)} {side.toUpperCase()} tokens. If {side.toUpperCase()} wins they pay{" "}
+              {money(tokens)}; if it loses they pay $0. Price impact {(quote.priceImpact * 100).toFixed(1)}%.
+            </p>
+          )}
+          <button
+            type="button"
+            className="go"
+            disabled={busy || !wallet || !quote || amt < 0.1}
+            style={{ opacity: busy || !wallet || !quote || amt < 0.1 ? 0.6 : 1 }}
+            onClick={() =>
+              run(`Bought ${tokens.toFixed(2)} ${side.toUpperCase()}`, () =>
+                client.send.swap(pk, side === "yes" ? "usdcToYes" : "usdcToNo", Math.round(amt * 1e6), minOut)
+              )
+            }
+          >
+            {busy ? "Confirm in your wallet…" : `Buy ${side.toUpperCase()} for $${amount || "0"}`}
+          </button>
+          {!wallet && <p className="note">Connect your wallet (top right) to trade.</p>}
+        </div>
+      )}
+
+      {bal && (bal.yes > 0 || bal.no > 0) && (
+        <div className="mine">
+          <strong>Your tokens:</strong> {bal.yes.toFixed(2)} YES, {bal.no.toFixed(2)} NO
+        </div>
+      )}
+
+      {hasWinning && (
+        <button
+          type="button"
+          className="go"
+          disabled={busy}
+          style={{ marginTop: 16, opacity: busy ? 0.6 : 1 }}
+          onClick={() => run("Winnings claimed", () => client.send.claimWinnings(pk))}
+        >
+          {busy ? "Claiming…" : "Claim winnings"}
+        </button>
+      )}
+
+      {ended && !resolved && isCreator && (
+        <div style={{ marginTop: 20 }}>
+          <p className="sub">The market has ended. As the creator, you decide the result.</p>
+          <div className="share-btns">
+            <button type="button" className="primary" disabled={busy} onClick={() => run("Resolved YES", () => client.send.resolveMarket(pk, "yes"))}>
+              Resolve YES
+            </button>
+            <button type="button" className="sbtn" disabled={busy} onClick={() => run("Resolved NO", () => client.send.resolveMarket(pk, "no"))}>
+              Resolve NO
+            </button>
+          </div>
+        </div>
+      )}
+      {ended && !resolved && !isCreator && (
+        <p className="note">Trading has ended. Waiting for the creator to resolve the result.</p>
+      )}
+
+      {msg && <p className="note" style={{ color: msg.kind === "ok" ? "#14804a" : "#b3261e" }}>{msg.text}</p>}
+      <p className="note">Prices are estimates. Trading can lose money. Resolution is by the market creator, not an oracle.</p>
+    </div>
+  );
+}

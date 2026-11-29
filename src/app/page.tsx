@@ -6,7 +6,7 @@ const steps = [
   { n: "1", title: "Ask", body: "Write a YES/NO question, set a funding target and pick a deadline." },
   { n: "2", title: "Share", body: "Send one link to Telegram, WhatsApp, X or Discord. No wallet needed to look." },
   { n: "3", title: "Fund", body: "People commit USDC from their own wallets. Together, their commits set the opening price." },
-  { n: "4", title: "Launch", body: "Target met by the deadline? The market goes live on the pm-AMM and funders become its liquidity providers.", dark: true },
+  { n: "4", title: "Trade", body: "Target met? The market goes live on the pm-AMM. Funders provide the liquidity and anyone can buy YES or NO.", dark: true },
 ];
 
 const why = [
@@ -33,8 +33,8 @@ export default function Home() {
                 Fund the market <span className="serif accent">together</span>, then trade it.
               </h1>
               <p className="lede">
-                Open a vault, share one link and let your community commit USDC. When the target is met, the market
-                launches on the pm-AMM and your funders become its liquidity providers.
+                For communities on X and Telegram who want their followers to predict outcomes together. Share one link, fund the
+                market as a group, then anyone can trade YES or NO once it launches.
               </p>
               <div className="actions">
                 <Link href="/create" className="btn btn-amber">
