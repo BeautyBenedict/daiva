@@ -227,6 +227,10 @@ export default function VaultDetail() {
                   {busy ? "Confirm in your wallet…" : `Commit $${amount || "0"} to ${side.toUpperCase()}`}
                 </button>
                 {!wallet && <p className="note">Connect your wallet (top right) to commit.</p>}
+                <p className="note">
+                  Commits are locked until funding ends ({timeLeft(view.commitEnd, now)}). If the target isn't met by then, a Refund
+                  button appears here and your USDC comes back 1:1.
+                </p>
               </>
             )}
 
@@ -284,9 +288,19 @@ export default function VaultDetail() {
             )}
 
             {pos && (
-              <p className="note">
-                Your commits: {money(micro(pos.yesAmount))} YES, {money(micro(pos.noAmount))} NO
-              </p>
+              <div className="mine">
+                <strong>Your commit:</strong> {money(micro(pos.yesAmount))} on YES, {money(micro(pos.noAmount))} on NO
+                <br />
+                {view.launched
+                  ? pos.claimed
+                    ? "The market is live and your position is claimed."
+                    : "The market is live. Claim your position with the button above."
+                  : fundingOpen
+                    ? `Locked until funding ends in ${timeLeft(view.commitEnd, now).replace(" left", "")}. If the target isn't met, the Refund button appears here.`
+                    : canLaunch
+                      ? "The target was met. Launch the market, then claim your position."
+                      : "The target wasn't met. Use the Refund button above to get your USDC back."}
+              </div>
             )}
             {msg && <p className="note" style={{ color: msg.kind === "ok" ? "#14804a" : "#b3261e" }}>{msg.text}</p>}
           </div>

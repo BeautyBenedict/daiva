@@ -182,3 +182,5 @@ body {
 .qprev-meta { margin-top: 10px; font-size: 14px; color: var(--ink-muted); }
 .check { margin-top: 18px; display: flex; gap: 12px; align-items: flex-start; font-size: 14px; line-height: 1.45; color: var(--ink); cursor: pointer; }
 .check input { margin-top: 3px; width: 18px; height: 18px; flex: 0 0 auto; accent-color: #111513; }
+
+.mine { margin-top: 18px; padding: 14px 16px; border-radius: 12px; background: rgba(17, 21, 19, 0.06); font-size: 14px; line-height: 1.55; color: var(--ink); }
