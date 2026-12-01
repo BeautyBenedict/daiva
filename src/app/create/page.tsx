@@ -15,6 +15,8 @@ const commitOptions = [
 ];
 
 const marketOptions = [
+  { label: "1 hour (quick demo)", secs: 3600 },
+  { label: "6 hours", secs: 6 * 3600 },
   { label: "1 day", secs: 86400 },
   { label: "3 days", secs: 3 * 86400 },
   { label: "7 days", secs: 7 * 86400 },
@@ -42,7 +44,7 @@ export default function CreatePage() {
 
   const [target, setTarget] = useState("100");
   const [commitSecs, setCommitSecs] = useState(commitOptions[2].secs);
-  const [marketSecs, setMarketSecs] = useState(marketOptions[1].secs);
+  const [marketSecs, setMarketSecs] = useState(3 * 86400);
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
