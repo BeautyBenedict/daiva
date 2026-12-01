@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { PublicKey } from "@solana/web3.js";
 import { useConnection } from "@solana/wallet-adapter-react";
 import type { MarketAccount } from "@pm-amm/sdk";
-import { estimateSwapOutput, i80f48ToNumber, priceFromReserves } from "@pm-amm/sdk/math";
+import { capitalPhi, estimateSwapOutput, i80f48ToNumber, phi, priceFromReserves } from "@pm-amm/sdk/math";
 import { usePmAmm } from "@/lib/usePmAmm";
 import { money } from "@/lib/vault";
 import { CLUSTER } from "@/lib/config";
@@ -12,25 +12,34 @@ import { CLUSTER } from "@/lib/config";
 type Msg = { kind: "ok" | "err"; text: string } | null;
 
 // Reserves and L0 are stored as Q64.64 fixed point. Effective liquidity shrinks toward expiry.
-function snapshot(m: MarketAccount, nowSec: number) {
-  const start = Number(m.startTs.toString());
-  const end = Number(m.endTs.toString());
-  const duration = Math.max(1, end - start);
-  const remaining = Math.max(0, end - nowSec);
-  const shrink = Math.sqrt(remaining / duration);
-  const attempt = (conv: (b: { toString(): string }) => number, label: string) => {
-    const lZero = conv(m.lZero);
-    const lEff = lZero * shrink;
-    const x = conv(m.reserveYes);
-    const y = conv(m.reserveNo);
-    const price = lEff > 0 ? priceFromReserves(x, y, lEff) : NaN;
-    return { x, y, lEff, price, label };
+// Solve effective liquidity from the reserves themselves using the pm-AMM invariant:
+// y = L(uΦ(u)+φ(u)), x = L(uΦ(u)+φ(u)−u), u = (y−x)/L. This avoids relying on stored-liquidity scaling.
+function solveL(x: number, y: number) {
+  if (!(y > 0) || !(x >= 0)) return NaN;
+  const g = (L: number) => {
+    const u = (y - x) / L;
+    return L * (u * capitalPhi(u) + phi(u)) - y;
   };
-  const q = attempt((b) => i80f48ToNumber(b), "q64");
-  const raw = attempt((b) => Number(b.toString()), "raw");
-  const ok = (r: { price: number }) => Number.isFinite(r.price) && r.price > 0 && r.price < 1;
-  const best = ok(q) ? q : ok(raw) ? raw : q;
-  return { ...best, end, remaining, duration };
+  let lo = Math.max(1e-9, Math.abs(y - x) / 8);
+  let hi = (x + y) * 1000 + 1;
+  if (g(lo) > 0 || g(hi) < 0) return NaN;
+  for (let i = 0; i < 200; i++) {
+    const mid = (lo + hi) / 2;
+    if (g(mid) < 0) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+function snapshot(m: MarketAccount, nowSec: number) {
+  const end = Number(m.endTs.toString());
+  const start = Number(m.startTs.toString());
+  const remaining = Math.max(0, end - nowSec);
+  const x = i80f48ToNumber(m.reserveYes);
+  const y = i80f48ToNumber(m.reserveNo);
+  const lEff = solveL(x, y);
+  const price = Number.isFinite(lEff) ? priceFromReserves(x, y, lEff) : NaN;
+  return { x, y, lEff, price, label: "solved", end, remaining, duration: Math.max(1, end - start) };
 }
 
 export default function MarketPanel({ marketKey, isCreator }: { marketKey: string; isCreator: boolean }) {
@@ -132,7 +141,7 @@ export default function MarketPanel({ marketKey, isCreator }: { marketKey: strin
         <p className="muted">Price unavailable right now.</p>
       )}
 
-      {CLUSTER === "devnet" && (
+      {CLUSTER === "devnet" && !sane && (
         <p className="note" style={{ color: "var(--soft)", wordBreak: "break-all" }}>
           debug: {s.label} x={Math.round(s.x)} y={Math.round(s.y)} lEff={Math.round(s.lEff)} remaining={Math.round(s.remaining)}s of {s.duration}s price={String(s.price)}
         </p>
