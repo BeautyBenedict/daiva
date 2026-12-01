@@ -184,3 +184,9 @@ body {
 .check input { margin-top: 3px; width: 18px; height: 18px; flex: 0 0 auto; accent-color: #111513; }
 
 .mine { margin-top: 18px; padding: 14px 16px; border-radius: 12px; background: rgba(17, 21, 19, 0.06); font-size: 14px; line-height: 1.55; color: var(--ink); }
+
+/* press feedback */
+button { transition: transform 0.08s ease, filter 0.12s ease; }
+button:not(:disabled):active { transform: scale(0.97); filter: brightness(0.92); }
+.btn:active, .sbtn:active, .vitem:active { transform: scale(0.98); filter: brightness(0.92); }
+.seg button:not(:disabled):hover, .share-btns .sbtn:hover { filter: brightness(1.08); }

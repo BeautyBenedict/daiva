@@ -234,7 +234,7 @@ export default function VaultDetail() {
                   button appears here and your USDC comes back 1:1.
                 </p>
                 <p className="note">
-                  Liquidity providers can lose money. To bet on the outcome, trade once the market is live. Only commit what you can afford to lose.
+                  If everyone commits to the same side, the market opens at an extreme price (about 99%) and is hard to trade, so a mix of YES and NO is healthier. Liquidity providers can lose money. To bet on the outcome, trade once the market is live. Only commit what you can afford to lose.
                 </p>
               </>
             )}

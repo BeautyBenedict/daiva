@@ -7,6 +7,7 @@ import type { MarketAccount } from "@pm-amm/sdk";
 import { estimateSwapOutput, i80f48ToNumber, priceFromReserves } from "@pm-amm/sdk/math";
 import { usePmAmm } from "@/lib/usePmAmm";
 import { money } from "@/lib/vault";
+import { CLUSTER } from "@/lib/config";
 
 type Msg = { kind: "ok" | "err"; text: string } | null;
 
@@ -16,12 +17,20 @@ function snapshot(m: MarketAccount, nowSec: number) {
   const end = Number(m.endTs.toString());
   const duration = Math.max(1, end - start);
   const remaining = Math.max(0, end - nowSec);
-  const lZero = i80f48ToNumber(m.lZero);
-  const lEff = lZero * Math.sqrt(remaining / duration);
-  const x = i80f48ToNumber(m.reserveYes);
-  const y = i80f48ToNumber(m.reserveNo);
-  const price = lEff > 0 ? priceFromReserves(x, y, lEff) : NaN;
-  return { x, y, lEff, price, end, remaining };
+  const shrink = Math.sqrt(remaining / duration);
+  const attempt = (conv: (b: { toString(): string }) => number, label: string) => {
+    const lZero = conv(m.lZero);
+    const lEff = lZero * shrink;
+    const x = conv(m.reserveYes);
+    const y = conv(m.reserveNo);
+    const price = lEff > 0 ? priceFromReserves(x, y, lEff) : NaN;
+    return { x, y, lEff, price, label };
+  };
+  const q = attempt((b) => i80f48ToNumber(b), "q64");
+  const raw = attempt((b) => Number(b.toString()), "raw");
+  const ok = (r: { price: number }) => Number.isFinite(r.price) && r.price > 0 && r.price < 1;
+  const best = ok(q) ? q : ok(raw) ? raw : q;
+  return { ...best, end, remaining, duration };
 }
 
 export default function MarketPanel({ marketKey, isCreator }: { marketKey: string; isCreator: boolean }) {
@@ -74,6 +83,7 @@ export default function MarketPanel({ marketKey, isCreator }: { marketKey: strin
   const quote = sane && amt > 0 ? estimateSwapOutput(s.x, s.y, s.lEff, amt * 1e6, side) : null;
   const tokens = quote ? quote.output / 1e6 : 0;
   const minOut = quote ? Math.floor(quote.output * 0.97) : 0; // 3% slippage guard
+  const blind = !quote && CLUSTER === "devnet" && !sane; // devnet only: trade without a preview
 
   async function run(done: string, fn: () => Promise<unknown>) {
     setBusy(true);
@@ -122,6 +132,12 @@ export default function MarketPanel({ marketKey, isCreator }: { marketKey: strin
         <p className="muted">Price unavailable right now.</p>
       )}
 
+      {CLUSTER === "devnet" && (
+        <p className="note" style={{ color: "var(--soft)", wordBreak: "break-all" }}>
+          debug: {s.label} x={Math.round(s.x)} y={Math.round(s.y)} lEff={Math.round(s.lEff)} remaining={Math.round(s.remaining)}s of {s.duration}s price={String(s.price)}
+        </p>
+      )}
+
       {resolved && (
         <p className="sub" style={{ marginTop: 16 }}>
           Resolved: <strong>{winner ?? "?"}</strong> won. Each winning token pays $1.
@@ -129,8 +145,8 @@ export default function MarketPanel({ marketKey, isCreator }: { marketKey: strin
       )}
 
       {canTrade && (
-        <div style={{ marginTop: 20 }}>
-          <div className="seg">
+        <div className="cpanel" style={{ marginTop: 20 }}>
+          <div className="seg" style={{ marginTop: 0 }}>
             <button type="button" className={side === "yes" ? "on-yes" : ""} onClick={() => setSide("yes")}>
               Buy YES
             </button>
@@ -164,10 +180,10 @@ export default function MarketPanel({ marketKey, isCreator }: { marketKey: strin
           <button
             type="button"
             className="go"
-            disabled={busy || !wallet || !quote || amt < 0.1}
-            style={{ opacity: busy || !wallet || !quote || amt < 0.1 ? 0.6 : 1 }}
+            disabled={busy || !wallet || (!quote && !blind) || !(amt >= 0.1)}
+            style={{ opacity: busy || !wallet || (!quote && !blind) || !(amt >= 0.1) ? 0.6 : 1 }}
             onClick={() =>
-              run(`Bought ${tokens.toFixed(2)} ${side.toUpperCase()}`, () =>
+              run(quote ? `Bought ${tokens.toFixed(2)} ${side.toUpperCase()}` : `Bought ${side.toUpperCase()}`, () =>
                 client.send.swap(pk, side === "yes" ? "usdcToYes" : "usdcToNo", Math.round(amt * 1e6), minOut)
               )
             }
@@ -175,6 +191,7 @@ export default function MarketPanel({ marketKey, isCreator }: { marketKey: strin
             {busy ? "Confirm in your wallet…" : `Buy ${side.toUpperCase()} for $${amount || "0"}`}
           </button>
           {!wallet && <p className="note">Connect your wallet (top right) to trade.</p>}
+          {blind && <p className="note">Price preview unavailable. The trade still works, but you won't see an estimate first.</p>}
         </div>
       )}
 
@@ -203,7 +220,7 @@ export default function MarketPanel({ marketKey, isCreator }: { marketKey: strin
             <button type="button" className="primary" disabled={busy} onClick={() => run("Resolved YES", () => client.send.resolveMarket(pk, "yes"))}>
               Resolve YES
             </button>
-            <button type="button" className="sbtn" disabled={busy} onClick={() => run("Resolved NO", () => client.send.resolveMarket(pk, "no"))}>
+            <button type="button" className="sbtn" style={{ color: "var(--text)" }} disabled={busy} onClick={() => run("Resolved NO", () => client.send.resolveMarket(pk, "no"))}>
               Resolve NO
             </button>
           </div>
