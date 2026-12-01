@@ -205,7 +205,7 @@ export default function MarketPanel({ marketKey, isCreator }: { marketKey: strin
       )}
 
       {bal && (bal.yes > 0 || bal.no > 0) && (
-        <div className="mine">
+        <div className="mine" style={{ marginTop: 16, background: "var(--surface-2, rgba(255,255,255,0.06))", color: "var(--text)" }}>
           <strong>Your tokens:</strong> {bal.yes.toFixed(2)} YES, {bal.no.toFixed(2)} NO
         </div>
       )}
