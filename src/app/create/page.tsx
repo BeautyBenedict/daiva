@@ -1,5 +1,6 @@
 "use client";
 
+import { DAIVA_MARK } from "@/lib/vault";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Nav from "@/components/Nav";
@@ -64,10 +65,10 @@ export default function CreatePage() {
   if (question.length > 0) {
     if (question.length < 12) problems.push("That's very short. Say what has to happen and by when.");
     if (!question.endsWith("?")) problems.push("End the question with a question mark.");
-    if (bytes > 64) problems.push(`Too long: ${bytes}/64 characters. Shorten it.`);
+    if (bytes + 9 > 64) problems.push(`Too long: ${bytes}/55 characters. Shorten it.`);
   }
 
-  const valid = question.length >= 12 && question.endsWith("?") && bytes <= 64 && targetNum >= 1 && confirmed;
+  const valid = question.length >= 12 && question.endsWith("?") && bytes + 9 <= 64 && targetNum >= 1 && confirmed;
 
   async function submit() {
     setError("");
@@ -78,7 +79,7 @@ export default function CreatePage() {
     setBusy(true);
     try {
       const res = await client.send.createVault({
-        name: question,
+        name: question + DAIVA_MARK,
         commitDurationSecs: commitSecs,
         marketDurationSecs: marketSecs,
         minTotalUsdc: targetNum,

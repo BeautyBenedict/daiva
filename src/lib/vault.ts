@@ -1,6 +1,9 @@
 import type { PublicKey } from "@solana/web3.js";
 import { decodeName, type CommitmentVaultAccount } from "@pm-amm/sdk";
 
+// Invisible tag (3 zero-width chars = 9 bytes) added to the name of vaults opened through Daiva.
+export const DAIVA_MARK = "\u200b\u200d\u200b";
+
 const micro = (n: { toString(): string }) => Number(n.toString()) / 1e6;
 
 export type VaultView = {
@@ -18,16 +21,19 @@ export type VaultView = {
   yesPct: number;
   authority: string;
   market: string;
+  daiva: boolean;
 };
 
 export function toView(pda: PublicKey, a: CommitmentVaultAccount): VaultView {
   const yes = micro(a.yesTotal);
   const no = micro(a.noTotal);
   const total = yes + no;
+  const rawName = decodeName(a.name);
   return {
     pda: pda.toBase58(),
     id: a.vaultId.toString(),
-    name: decodeName(a.name),
+    name: rawName.split(DAIVA_MARK).join("").trim(),
+    daiva: rawName.includes(DAIVA_MARK),
     yes,
     no,
     total,

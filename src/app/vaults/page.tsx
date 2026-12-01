@@ -11,7 +11,7 @@ export default function VaultsPage() {
   const [vaults, setVaults] = useState<VaultView[] | null>(null);
   const [error, setError] = useState("");
   const [tries, setTries] = useState(0);
-  const [mine, setMine] = useState(false);
+  const [tab, setTab] = useState<"daiva" | "mine" | "all">("daiva");
 
   useEffect(() => {
     let cancelled = false;
@@ -33,7 +33,7 @@ export default function VaultsPage() {
 
   const now = Math.floor(Date.now() / 1000);
   const me = wallet?.publicKey.toBase58();
-  const shown = vaults ? (mine && me ? vaults.filter((v) => v.authority === me) : vaults) : null;
+  const shown = vaults ? vaults.filter((v) => (tab === "all" ? true : tab === "mine" ? !!me && v.authority === me : v.daiva)) : null;
 
   return (
     <div className="wrap">
@@ -45,15 +45,15 @@ export default function VaultsPage() {
         </Link>
       </div>
 
-      <div className="seg" style={{ maxWidth: 280, marginTop: 20 }}>
-        <button type="button" className={!mine ? "on-yes" : ""} style={{ color: "var(--text)" }} onClick={() => setMine(false)}>
-          All vaults
-        </button>
-        <button type="button" className={mine ? "on-yes" : ""} style={{ color: "var(--text)" }} onClick={() => setMine(true)}>
-          Mine
-        </button>
+      <div className="seg" style={{ maxWidth: 360, marginTop: 20 }}>
+        {(["daiva", "mine", "all"] as const).map((t) => (
+          <button key={t} type="button" className={tab === t ? "on-yes" : ""} style={{ color: "var(--text)" }} onClick={() => setTab(t)}>
+            {t === "daiva" ? "Daiva" : t === "mine" ? "Mine" : "All on-chain"}
+          </button>
+        ))}
       </div>
-      {mine && !me && <p className="muted" style={{ marginTop: 16 }}>Connect your wallet to see your vaults.</p>}
+      {tab === "mine" && !me && <p className="muted" style={{ marginTop: 16 }}>Connect your wallet to see your vaults.</p>}
+      {tab === "all" && <p className="muted" style={{ marginTop: 16, fontSize: 14 }}>Includes vaults from other apps on the shared pm-AMM program.</p>}
 
       {error && (
         <div style={{ marginTop: 24 }}>

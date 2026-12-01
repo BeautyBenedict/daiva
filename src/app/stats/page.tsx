@@ -17,7 +17,7 @@ export default function StatsPage() {
     (async () => {
       try {
         const all = await client.fetchAllVaults();
-        if (!cancelled) setVaults(all.map((v) => toView(v.publicKey, v.account)));
+        if (!cancelled) setVaults(all.map((v) => toView(v.publicKey, v.account)).filter((v) => v.daiva));
       } catch (e) {
         if (!cancelled) setError(e instanceof Error ? e.message : "Could not load the numbers");
       }
@@ -51,10 +51,10 @@ export default function StatsPage() {
       <div style={{ marginTop: 24 }}>
         <span className="label">Live from Solana {CLUSTER === "mainnet-beta" ? "mainnet" : "devnet"}</span>
         <h1 className="vtitle" style={{ marginTop: 10 }}>
-          Vaults in <span className="serif accent">numbers</span>
+          Daiva in <span className="serif accent">numbers</span>
         </h1>
         <p className="muted" style={{ margin: "14px 0 0", maxWidth: 560 }}>
-          Every figure is read straight from the chain, not from our database. These cover all vaults on the shared pm-AMM program, including ones opened by other apps and testers, not only Daiva.
+          Every figure is read straight from the chain, not from our database. Only vaults opened through Daiva are counted.
         </p>
       </div>
 
