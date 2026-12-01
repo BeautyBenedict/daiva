@@ -7,10 +7,11 @@ import { usePmAmm } from "@/lib/usePmAmm";
 import { money, timeLeft, toView, vaultStatus, type VaultView } from "@/lib/vault";
 
 export default function VaultsPage() {
-  const { client } = usePmAmm();
+  const { client, wallet } = usePmAmm();
   const [vaults, setVaults] = useState<VaultView[] | null>(null);
   const [error, setError] = useState("");
   const [tries, setTries] = useState(0);
+  const [mine, setMine] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -31,6 +32,8 @@ export default function VaultsPage() {
   }, [client, tries]);
 
   const now = Math.floor(Date.now() / 1000);
+  const me = wallet?.publicKey.toBase58();
+  const shown = vaults ? (mine && me ? vaults.filter((v) => v.authority === me) : vaults) : null;
 
   return (
     <div className="wrap">
@@ -42,6 +45,16 @@ export default function VaultsPage() {
         </Link>
       </div>
 
+      <div className="seg" style={{ maxWidth: 280, marginTop: 20 }}>
+        <button type="button" className={!mine ? "on-yes" : ""} style={{ color: "var(--text)" }} onClick={() => setMine(false)}>
+          All vaults
+        </button>
+        <button type="button" className={mine ? "on-yes" : ""} style={{ color: "var(--text)" }} onClick={() => setMine(true)}>
+          Mine
+        </button>
+      </div>
+      {mine && !me && <p className="muted" style={{ marginTop: 16 }}>Connect your wallet to see your vaults.</p>}
+
       {error && (
         <div style={{ marginTop: 24 }}>
           <p className="msg-err">The network is busy and couldn't load the vaults. Nothing is lost.</p>
@@ -51,12 +64,12 @@ export default function VaultsPage() {
         </div>
       )}
       {!vaults && !error && <p className="muted" style={{ marginTop: 32 }}>Loading vaults…</p>}
-      {vaults && vaults.length === 0 && (
+      {shown && shown.length === 0 && (
         <p className="muted" style={{ marginTop: 32 }}>No vaults yet. Be the first to open one.</p>
       )}
 
       <div className="vlist">
-        {vaults?.map((v) => {
+        {shown?.map((v) => {
           const pct = v.target > 0 ? Math.min(100, (v.total / v.target) * 100) : 0;
           return (
             <Link key={v.pda} href={`/v/${v.id}`} className="vitem">

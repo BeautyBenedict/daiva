@@ -51,10 +51,10 @@ export default function StatsPage() {
       <div style={{ marginTop: 24 }}>
         <span className="label">Live from Solana {CLUSTER === "mainnet-beta" ? "mainnet" : "devnet"}</span>
         <h1 className="vtitle" style={{ marginTop: 10 }}>
-          Daiva in <span className="serif accent">numbers</span>
+          Vaults in <span className="serif accent">numbers</span>
         </h1>
         <p className="muted" style={{ margin: "14px 0 0", maxWidth: 560 }}>
-          Every figure on this page is read straight from the chain, not from our database. Anyone can check it.
+          Every figure is read straight from the chain, not from our database. These cover all vaults on the shared pm-AMM program, including ones opened by other apps and testers, not only Daiva.
         </p>
       </div>
 
