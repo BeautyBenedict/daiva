@@ -163,6 +163,9 @@ export default function Home() {
             <p className="muted" style={{ margin: "12px 0 0", fontSize: 14 }}>
               Community-funded prediction markets on Solana.
             </p>
+            <p className="muted" style={{ margin: "6px 0 0", fontSize: 14 }}>
+              Built by Benedict for the Solana Perps and Prediction Markets hackathon.
+            </p>
           </div>
           <p className="footer-note">
             Daiva is a hackathon prototype built on the PREDICT pm-AMM. Mainnet markets use real USDC. The underlying

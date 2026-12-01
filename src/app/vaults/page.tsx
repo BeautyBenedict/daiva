@@ -10,6 +10,7 @@ export default function VaultsPage() {
   const { client } = usePmAmm();
   const [vaults, setVaults] = useState<VaultView[] | null>(null);
   const [error, setError] = useState("");
+  const [tries, setTries] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -27,7 +28,7 @@ export default function VaultsPage() {
     return () => {
       cancelled = true;
     };
-  }, [client]);
+  }, [client, tries]);
 
   const now = Math.floor(Date.now() / 1000);
 
@@ -41,7 +42,14 @@ export default function VaultsPage() {
         </Link>
       </div>
 
-      {error && <p className="msg-err">{error}</p>}
+      {error && (
+        <div style={{ marginTop: 24 }}>
+          <p className="msg-err">The network is busy and couldn't load the vaults. Nothing is lost.</p>
+          <button type="button" className="btn btn-amber btn-sm" onClick={() => { setError(""); setVaults(null); setTries((t) => t + 1); }}>
+            Try again
+          </button>
+        </div>
+      )}
       {!vaults && !error && <p className="muted" style={{ marginTop: 32 }}>Loading vaults…</p>}
       {vaults && vaults.length === 0 && (
         <p className="muted" style={{ marginTop: 32 }}>No vaults yet. Be the first to open one.</p>
