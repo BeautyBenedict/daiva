@@ -176,6 +176,11 @@ export default function CreatePage() {
             value={target}
             onChange={(e) => setTarget(e.target.value.replace(/[^0-9.]/g, ""))}
           />
+          <p className="note" style={{ marginTop: 8 }}>
+            {targetNum > 0 && targetNum < 20
+              ? "A small pool moves a lot on small trades. A $1 trade can shift the price by 20% or more. Aim for $20 or more for a smoother market."
+              : "Larger pools trade more smoothly. Small trades barely move the price."}
+          </p>
 
           <label className="field-label" htmlFor="commit">
             Funding stays open for
