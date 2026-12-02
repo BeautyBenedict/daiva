@@ -36,7 +36,8 @@ Cheap, fast transactions make $1 commits and small trades practical, which is wh
 - Guided question builder (price questions or free text) with a preview and an "can't be edited" confirmation
 - Vault page: commit, refund, launch, claim, share (Telegram, WhatsApp, X) with rich link previews
 - Market page: live YES/NO price, quote with slippage guard, buy YES/NO, token balances, creator resolve, claim winnings
-- Live stats page from on-chain data
+- Solana Actions (Blink) endpoint for each vault, plus an in-app preview page: commit USDC straight from a shareable card
+- Live stats page from on-chain data (Daiva-opened vaults only)
 - Devnet faucet button for test USDC
 
 ## What was built during the hackathon
@@ -47,6 +48,7 @@ The project began on Nov 29, two days before the hackathon opened, with the land
 
 - Resolution is manual by the creator. There is no oracle yet.
 - The underlying pm-AMM program is an unaudited proof of concept.
+- The Blink works through our preview page. Showing it as a card inside X needs registration with Dialect, which is not done yet.
 - A thin pool moves a lot on small trades, so vaults need meaningful funding targets.
 
 ## Run it
