@@ -98,7 +98,13 @@ export default function MarketPanel({ marketKey, isCreator }: { marketKey: strin
     setBusy(true);
     setMsg(null);
     try {
-      await fn();
+      // The wallet can take long enough that the transaction expires; retry once with a fresh one.
+      try {
+        await fn();
+      } catch (first) {
+        if (/blockhash not found|block height exceeded|expired/i.test(first instanceof Error ? first.message : "")) await fn();
+        else throw first;
+      }
       setMsg({ kind: "ok", text: done });
       await load();
     } catch (e) {
