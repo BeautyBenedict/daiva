@@ -72,7 +72,13 @@ export default function VaultDetail() {
       const raw = e instanceof Error ? e.message : "Transaction failed";
       setMsg({
         kind: "err",
-        text: /MIN_COMMIT|below min/i.test(raw) ? "The smallest commit is $1. Try $1 or more." : raw,
+        text: /MIN_COMMIT|below min/i.test(raw)
+          ? "The smallest commit is $1. Try $1 or more."
+          : /blockhash not found|block height exceeded|expired/i.test(raw)
+            ? "Your wallet took too long to confirm, so the transaction expired. Nothing was spent. Tap again and confirm within about 30 seconds."
+            : /User rejected/i.test(raw)
+              ? "You cancelled the request in your wallet."
+              : raw,
       });
     } finally {
       setBusy(false);

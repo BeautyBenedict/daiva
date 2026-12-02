@@ -109,7 +109,7 @@ export default function MarketPanel({ marketKey, isCreator }: { marketKey: strin
       await load();
     } catch (e) {
       const raw = e instanceof Error ? e.message : "Transaction failed";
-      setMsg({ kind: "err", text: /slippage/i.test(raw) ? "The price moved. Try again." : raw });
+      setMsg({ kind: "err", text: /slippage/i.test(raw) ? "The price moved. Try again." : /blockhash not found|block height exceeded|expired/i.test(raw) ? "Your wallet took too long to confirm, so the transaction expired. Nothing was spent. Tap again and confirm within about 30 seconds." : /User rejected/i.test(raw) ? "You cancelled the request in your wallet." : raw });
     } finally {
       setBusy(false);
     }
