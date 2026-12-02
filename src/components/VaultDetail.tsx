@@ -335,14 +335,9 @@ export default function VaultDetail() {
               <a className="sbtn" href={`https://wa.me/?text=${shareText}%20${shareUrl}`} target="_blank" rel="noreferrer">
                 WhatsApp
               </a>
-              <a
-                className="sbtn"
-                href={`https://dial.to/?action=${encodeURIComponent(`solana-action:${url.replace(/\/v\/(\d+).*$/, "/api/actions/vault/$1")}`)}`}
-                target="_blank"
-                rel="noreferrer"
-              >
+              <Link className="sbtn" href={`/blink/${view.id}`}>
                 Blink
-              </a>
+              </Link>
               <a className="sbtn" href={`https://twitter.com/intent/tweet?text=${shareText}&url=${shareUrl}`} target="_blank" rel="noreferrer">
                 X
               </a>
