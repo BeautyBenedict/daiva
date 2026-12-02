@@ -39,7 +39,7 @@ export default function StatsPage() {
   const tiles = [
     { label: "Vaults opened", value: String(list.length) },
     { label: "USDC committed", value: money(raised) },
-    { label: "Commits", value: String(commits) },
+    { label: "Funders", value: String(commits) },
     { label: "Markets launched", value: String(launched) },
     { label: "Open for funding", value: String(open) },
     { label: "Creators", value: String(creators) },

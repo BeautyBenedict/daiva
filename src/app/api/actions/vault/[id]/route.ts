@@ -44,7 +44,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
     const now = Math.floor(Date.now() / 1000);
     const open = !view.launched && now < view.commitEnd;
     const base = `${origin}/api/actions/vault/${id}`;
-    const description = `${money(view.total)} raised of ${money(view.target)} target · ${view.count} commits. Commit USDC to help launch this market. You become a liquidity provider, not a bettor. Minimum $1.`;
+    const description = `${money(view.total)} raised of ${money(view.target)} target · ${view.count} ${view.count === 1 ? "funder" : "funders"}. Commit USDC to help launch this market. You become a liquidity provider, not a bettor. Minimum $1.`;
     const payload: Record<string, unknown> = {
       type: "action",
       icon: `${origin}/v/${id}/opengraph-image`,

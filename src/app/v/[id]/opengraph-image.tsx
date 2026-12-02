@@ -55,7 +55,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
           <div style={{ display: "flex", alignItems: "baseline", gap: 16 }}>
             <div style={{ display: "flex", fontSize: 64, fontWeight: 700 }}>{money(total)}</div>
             <div style={{ display: "flex", fontSize: 30, color: "#8A948F" }}>
-              {`raised of ${money(target)}${v ? ` · ${v.count} commits` : ""}`}
+              {`raised of ${money(target)}${v ? ` · ${v.count} ${v.count === 1 ? "funder" : "funders"}` : ""}`}
             </div>
           </div>
           <div style={{ display: "flex", width: "100%", height: 20, borderRadius: 10, background: "#232B28" }}>

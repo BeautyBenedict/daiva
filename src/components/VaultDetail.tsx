@@ -141,7 +141,7 @@ export default function VaultDetail() {
             </div>
             <div className="stats">
               <div>
-                <div className="stat-label">Commits</div>
+                <div className="stat-label">Funders</div>
                 <div className="stat-value">{view.count}</div>
               </div>
               <div>

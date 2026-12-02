@@ -7,7 +7,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const v = await getVaultServer(id);
   if (!v) return { title: "Vault · Daiva" };
-  const description = `${money(v.total)} raised of ${money(v.target)} · ${v.count} commits. Help fund this market on Daiva.`;
+  const description = `${money(v.total)} raised of ${money(v.target)} · ${v.count} ${v.count === 1 ? "funder" : "funders"}. Help fund this market on Daiva.`;
   return {
     title: `${v.name} · Daiva`,
     description,

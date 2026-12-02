@@ -74,7 +74,7 @@ export default function VaultsPage() {
                 <span>
                   {money(v.total)} of {money(v.target)}
                 </span>
-                <span>{v.count} commits</span>
+                <span>{v.count} {v.count === 1 ? "funder" : "funders"}</span>
               </div>
             </Link>
           );
