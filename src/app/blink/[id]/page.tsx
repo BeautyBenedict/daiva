@@ -13,7 +13,7 @@ type Card = { icon: string; title: string; description: string; label: string; d
 export default function BlinkPreview() {
   const { id } = useParams<{ id: string }>();
   const { connection } = useConnection();
-  const { publicKey, sendTransaction } = useWallet();
+  const { publicKey, signTransaction } = useWallet();
   const [card, setCard] = useState<Card | null>(null);
   const [err, setErr] = useState("");
   const [vals, setVals] = useState<Record<string, string>>({});
@@ -47,7 +47,15 @@ export default function BlinkPreview() {
         const tail = (sim.value.logs || []).slice(-4).join(" | ");
         throw new Error(`Dry run failed: ${JSON.stringify(sim.value.err)}. ${tail}`);
       }
-      const sig = await sendTransaction(tx, connection);
+      if (!signTransaction) throw new Error("This wallet can't sign transactions here");
+      const signed = await signTransaction(tx);
+      let sig: string;
+      try {
+        sig = await connection.sendRawTransaction(signed.serialize());
+      } catch (se) {
+        const logs = (se as { logs?: string[] })?.logs;
+        throw new Error(`Send failed: ${(se as Error).message}${logs ? " | " + logs.slice(-3).join(" | ") : ""}`);
+      }
       await connection.confirmTransaction(sig, "confirmed");
       setMsg({ ok: true, text: data.message || "Done" });
     } catch (e) {
@@ -62,6 +70,7 @@ export default function BlinkPreview() {
     <div className="wrap">
       <Nav />
       <h1 className="vtitle" style={{ marginTop: 32 }}>Blink preview</h1>
+      <p className="note" style={{ color: "var(--soft)" }}>build v3</p>
       <p className="muted" style={{ maxWidth: 560 }}>
         This is the same card other apps can show from one Daiva link. Tap a button to commit straight from the card.
       </p>
