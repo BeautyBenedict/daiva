@@ -41,11 +41,18 @@ export default function BlinkPreview() {
       const data = await res.json();
       if (!res.ok) throw new Error(data?.message || "The Blink refused");
       const tx = Transaction.from(Buffer.from(data.transaction, "base64"));
+      // Dry-run first so a failure shows the real reason instead of the wallet's generic error.
+      const sim = await connection.simulateTransaction(tx);
+      if (sim.value.err) {
+        const tail = (sim.value.logs || []).slice(-4).join(" | ");
+        throw new Error(`Dry run failed: ${JSON.stringify(sim.value.err)}. ${tail}`);
+      }
       const sig = await sendTransaction(tx, connection);
       await connection.confirmTransaction(sig, "confirmed");
       setMsg({ ok: true, text: data.message || "Done" });
     } catch (e) {
-      setMsg({ ok: false, text: e instanceof Error ? e.message : "Failed" });
+      const inner = (e as { error?: { message?: string } })?.error?.message;
+      setMsg({ ok: false, text: [e instanceof Error ? e.message : "Failed", inner].filter(Boolean).join(" · ") });
     } finally {
       setBusy(false);
     }
