@@ -9,7 +9,6 @@ import { usePmAmm } from "@/lib/usePmAmm";
 import { money } from "@/lib/vault";
 import { CLUSTER } from "@/lib/config";
 
-type Shares = Parameters<ReturnType<typeof usePmAmm>["client"]["send"]["withdrawLiquidity"]>[1];
 type Msg = { kind: "ok" | "err"; text: string } | null;
 
 // Reserves and L0 are stored as Q64.64 fixed point. Effective liquidity shrinks toward expiry.
@@ -52,7 +51,7 @@ export default function MarketPanel({ marketKey, isCreator }: { marketKey: strin
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<Msg>(null);
   const [bal, setBal] = useState<{ yes: number; no: number } | null>(null);
-  const [lpShares, setLpShares] = useState<Shares | null>(null);
+  const [lp, setLp] = useState<{ pending: boolean } | null>(null);
 
   const pk = useMemo(() => new PublicKey(marketKey), [marketKey]);
 
@@ -68,13 +67,16 @@ export default function MarketPanel({ marketKey, isCreator }: { marketKey: strin
         setBal({ yes: await read(m.yesMint), no: await read(m.noMint) });
         try {
           const lp = await client.accounts.lpPosition.fetchNullable(client.lpPosition(pk, wallet.publicKey));
-          setLpShares(lp && !lp.shares.isZero() ? (lp.shares as unknown as Shares) : null);
+          if (lp && !lp.shares.isZero()) {
+            const pending = !lp.excessYes.isZero() || !lp.excessNo.isZero() || m.cumYesPerShare.gt(lp.yesPerShareCheckpoint) || m.cumNoPerShare.gt(lp.noPerShareCheckpoint);
+            setLp({ pending });
+          } else setLp(null);
         } catch {
-          setLpShares(null);
+          setLp(null);
         }
       } else {
         setBal(null);
-        setLpShares(null);
+        setLp(null);
       }
     } catch {
       /* keep last good state */
@@ -231,7 +233,11 @@ export default function MarketPanel({ marketKey, isCreator }: { marketKey: strin
         </div>
       )}
 
-      {resolved && lpShares && (
+      {resolved && lp && !lp.pending && (
+        <p className="note" style={{ color: "#14804a" }}>Funder share claimed ✓</p>
+      )}
+
+      {resolved && lp?.pending && (
         <div className="cpanel" style={{ marginTop: 16 }}>
           <p className="sub" style={{ marginTop: 0 }}>
             You funded this market, so you own a share of its pool. Claim your share first, then claim your winnings.
