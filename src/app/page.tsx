@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Logo from "@/components/Logo";
 import Nav from "@/components/Nav";
+import { CLUSTER } from "@/lib/config";
 
 const steps = [
   { n: "1", title: "Ask", body: "Write a YES/NO question, set a funding target and pick a deadline." },
@@ -27,7 +28,7 @@ export default function Home() {
             <div className="hero-copy">
               <div className="pill">
                 <span className="dot" />
-                Preview on Solana devnet
+                {CLUSTER === "devnet" ? "Preview on Solana devnet" : "Live on Solana mainnet"}
               </div>
               <h1 className="display">
                 Fund the market <span className="serif accent">together</span>, then trade it.

@@ -143,11 +143,11 @@ export default function MarketPanel({ marketKey, isCreator }: { marketKey: strin
             <div style={{ width: `${100 - s.price * 100}%`, background: "var(--no)" }} />
           </div>
         </>
-      ) : (
+      ) : !ended && !resolved ? (
         <p className="muted">Price unavailable right now.</p>
-      )}
+      ) : null}
 
-      {CLUSTER === "devnet" && !sane && (
+      {CLUSTER === "devnet" && !sane && !ended && !resolved && (
         <p className="note" style={{ color: "var(--soft)", wordBreak: "break-all" }}>
           debug: {s.label} x={Math.round(s.x)} y={Math.round(s.y)} lEff={Math.round(s.lEff)} remaining={Math.round(s.remaining)}s of {s.duration}s price={String(s.price)}
         </p>
@@ -223,15 +223,18 @@ export default function MarketPanel({ marketKey, isCreator }: { marketKey: strin
       )}
 
       {hasWinning && (
-        <button
-          type="button"
-          className="go"
-          disabled={busy}
-          style={{ marginTop: 16, opacity: busy ? 0.6 : 1 }}
-          onClick={() => run("Winnings claimed", () => client.send.claimWinnings(pk))}
-        >
-          {busy ? "Claiming…" : "Claim winnings"}
-        </button>
+        <div className="cpanel" style={{ marginTop: 16 }}>
+          <p className="sub" style={{ marginTop: 0 }}>You hold winning tokens. Claim them for USDC.</p>
+          <button
+            type="button"
+            className="go"
+            disabled={busy}
+            style={{ marginTop: 12, opacity: busy ? 0.6 : 1 }}
+            onClick={() => run("Winnings claimed", () => client.send.claimWinnings(pk))}
+          >
+            {busy ? "Claiming…" : "Claim winnings"}
+          </button>
+        </div>
       )}
 
       {ended && !resolved && isCreator && (
