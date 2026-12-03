@@ -135,7 +135,7 @@ export default function MarketPanel({ marketKey, isCreator }: { marketKey: strin
             </div>
             <div>
               <div className="stat-label">Ends in</div>
-              <div className="stat-value">{ended ? "Ended" : `${Math.floor(s.remaining / 3600)}h`}</div>
+              <div className="stat-value">{ended ? "Ended" : s.remaining >= 3600 ? `${Math.floor(s.remaining / 3600)}h ${Math.floor((s.remaining % 3600) / 60)}m` : `${Math.max(1, Math.ceil(s.remaining / 60))}m`}</div>
             </div>
           </div>
           <div className="split" style={{ marginTop: 16 }}>
@@ -150,6 +150,12 @@ export default function MarketPanel({ marketKey, isCreator }: { marketKey: strin
       {CLUSTER === "devnet" && !sane && (
         <p className="note" style={{ color: "var(--soft)", wordBreak: "break-all" }}>
           debug: {s.label} x={Math.round(s.x)} y={Math.round(s.y)} lEff={Math.round(s.lEff)} remaining={Math.round(s.remaining)}s of {s.duration}s price={String(s.price)}
+        </p>
+      )}
+
+      {canTrade && (
+        <p className="note">
+          Trading stays open until the timer reaches zero. After that, {isCreator ? "you pick the winning side here" : "the creator picks the winning side"}, and holders of the winning side press Claim winnings.
         </p>
       )}
 
