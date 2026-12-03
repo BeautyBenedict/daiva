@@ -4,6 +4,11 @@
 
 Built for the Solana Foundation *Perps and Prediction Markets* hackathon, on the open-source PREDICT pm-AMM.
 
+- **Try it free on devnet:** https://daiva-rosy.vercel.app (use the "Get test USDC" button; best tested with Solflare)
+- **Live on mainnet with real USDC:** https://daiva-mainnet.vercel.app (new domain, so some wallets show an "unverified site" warning)
+
+The full lifecycle (create, fund, launch, claim position, trade, resolve, claim winnings and funder share) has been run end to end on both devnet and mainnet.
+
 ## The problem
 
 Niche questions ("Will SOL close above $150 on Dec 15?") never get a prediction market, because nobody wants to put up the liquidity alone. A market with no liquidity can't be traded.
@@ -19,7 +24,8 @@ Community leaders and creators on X and Telegram who want their followers to pre
 3. **Fund.** People commit USDC (minimum $1). Each side helps set the opening price.
 4. **Launch.** Target met: anyone launches the market on the pm-AMM and funders become its liquidity providers. Target missed: everyone refunds 1:1.
 5. **Trade.** Anyone buys YES or NO with a live price and quote.
-6. **Resolve.** The creator picks the winner. Each winning token pays $1.
+6. **Resolve.** The creator picks the winner when the market ends.
+7. **Get paid.** Winning tokens pay $1 each. Funders claim their share of the pool, then claim winnings.
 
 ## Roles, honestly
 
@@ -35,7 +41,7 @@ Cheap, fast transactions make $1 commits and small trades practical, which is wh
 
 - Guided question builder (price questions or free text) with a preview and an "can't be edited" confirmation
 - Vault page: commit, refund, launch, claim, share (Telegram, WhatsApp, X) with rich link previews
-- Market page: live YES/NO price, quote with slippage guard, buy YES/NO, token balances, creator resolve, claim winnings
+- Market page: live YES/NO price, quote with slippage guard, buy YES/NO, token balances, creator resolve, funder share claim, claim winnings
 - Solana Actions (Blink) endpoint for each vault, plus an in-app preview page: commit USDC straight from a shareable card
 - Live stats page from on-chain data (Daiva-opened vaults only)
 - Devnet faucet button for test USDC
@@ -62,6 +68,6 @@ Defaults to devnet. For mainnet, set `NEXT_PUBLIC_CLUSTER=mainnet-beta` and `NEX
 
 ## Stack
 
-Next.js 15, React 19, Tailwind 4, Solana wallet adapter, `@pm-amm/sdk`.
+Next.js 15, React 19, Tailwind 4, Solana wallet adapter, `@pm-amm/sdk`. RPC by Helius.
 
 MIT licensed.
