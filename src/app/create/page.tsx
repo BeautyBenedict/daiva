@@ -86,7 +86,8 @@ export default function CreatePage() {
       });
       router.push(`/v/${res.vaultId}`);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not open the vault");
+      const raw = e instanceof Error ? e.message : "Could not open the vault";
+      setError(/blockhash not found|block height exceeded|expired/i.test(raw) ? "The network did not accept the transaction in time. Nothing was spent. Tap Open vault again and confirm quickly." : /User rejected/i.test(raw) ? "You cancelled the request in your wallet." : raw);
       setBusy(false);
     }
   }
