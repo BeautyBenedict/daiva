@@ -234,16 +234,16 @@ export default function MarketPanel({ marketKey, isCreator }: { marketKey: strin
       {resolved && lpShares && (
         <div className="cpanel" style={{ marginTop: 16 }}>
           <p className="sub" style={{ marginTop: 0 }}>
-            You funded this market, so you own a share of its pool. Withdraw it to get your tokens back, then claim your winnings.
+            You funded this market, so you own a share of its pool. Claim your share first, then claim your winnings.
           </p>
           <button
             type="button"
             className="go"
             disabled={busy}
             style={{ marginTop: 12, opacity: busy ? 0.6 : 1 }}
-            onClick={() => run("Liquidity withdrawn. Now claim your winnings.", () => client.send.withdrawLiquidity(pk, lpShares))}
+            onClick={() => run("Funder share claimed. Now claim your winnings.", () => client.send.claimLpResiduals(pk))}
           >
-            {busy ? "Withdrawing…" : "Withdraw my liquidity"}
+            {busy ? "Claiming…" : "Claim my funder share"}
           </button>
         </div>
       )}

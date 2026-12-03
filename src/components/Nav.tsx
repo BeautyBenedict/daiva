@@ -44,8 +44,20 @@ export default function Nav() {
           <Link href="/how">How it works</Link>
           <Link href="/stats">Stats</Link>
           <Link href="/create">Open a vault</Link>
-          <span className="label" style={{ alignSelf: "center" }}>
-            {CLUSTER === "mainnet-beta" ? "Mainnet" : "Devnet"}
+          <span style={{ display: "inline-flex", alignSelf: "center", border: "1px solid var(--line, rgba(255,255,255,0.18))", borderRadius: 999, overflow: "hidden", fontSize: 13 }}>
+            {[
+              { label: "Devnet", href: "https://daiva-rosy.vercel.app", on: CLUSTER !== "mainnet-beta" },
+              { label: "Mainnet", href: "https://daiva-mainnet.vercel.app", on: CLUSTER === "mainnet-beta" },
+            ].map((n) => (
+              <a
+                key={n.label}
+                href={n.href}
+                aria-current={n.on ? "true" : undefined}
+                style={{ padding: "6px 12px", background: n.on ? "var(--accent, #f2b342)" : "transparent", color: n.on ? "#1a1405" : "inherit", fontWeight: n.on ? 600 : 400, textDecoration: "none" }}
+              >
+                {n.label}
+              </a>
+            ))}
           </span>
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
